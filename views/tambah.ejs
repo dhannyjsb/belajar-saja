@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>Sistem Nilai Siswa
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/tambah"><i class="fas fa-plus-circle me-1"></i> Tambah Nilai</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mata-pelajaran"><i class="fas fa-book me-1"></i> Mata Pelajaran</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/import"><i class="fas fa-upload me-1"></i> Import Data</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/export/excel"><i class="fas fa-download me-1"></i> Export</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        <!-- Page Header -->
+        <div class="mb-4">
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="fas fa-plus-circle text-primary me-2"></i><%= title %>
+            </h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active">Tambah Nilai</li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- Form Card -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="fas fa-edit me-2"></i>Form Input Nilai
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/tambah" method="POST" id="formNilai">
+                            <div class="row g-3">
+                                <!-- Nama Siswa -->
+                                <div class="col-md-6">
+                                    <label for="nama_siswa" class="form-label fw-semibold">
+                                        <i class="fas fa-user text-primary me-1"></i> Nama Siswa
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control form-control-lg" 
+                                        id="nama_siswa" 
+                                        name="nama_siswa" 
+                                        required
+                                        placeholder="Masukkan nama siswa"
+                                    >
+                                </div>
+
+                                <!-- Mata Pelajaran -->
+                                <div class="col-md-6">
+                                    <label for="mata_pelajaran_id" class="form-label fw-semibold">
+                                        <i class="fas fa-book text-primary me-1"></i> Mata Pelajaran
+                                    </label>
+                                    <select class="form-select form-select-lg" id="mata_pelajaran_id" name="mata_pelajaran_id" required>
+                                        <option value="">-- Pilih Mata Pelajaran --</option>
+                                        <% mapel.forEach(function(item) { %>
+                                            <% if (item.aktif === 1) { %>
+                                                <option value="<%= item.id %>"><%= item.nama %> (<%= item.kode %>)</option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                    <% if (mapel.length === 0) { %>
+                                        <div class="form-text text-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Belum ada mata pelajaran. 
+                                            <a href="/mata-pelajaran" class="text-decoration-none">Tambah mata pelajaran</a> terlebih dahulu.
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <!-- Nilai -->
+                                <div class="col-md-6">
+                                    <label for="nilai" class="form-label fw-semibold">
+                                        <i class="fas fa-star text-primary me-1"></i> Nilai (0-100)
+                                    </label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control form-control-lg" 
+                                        id="nilai" 
+                                        name="nilai" 
+                                        min="0" 
+                                        max="100" 
+                                        required
+                                        placeholder="Masukkan nilai"
+                                    >
+                                    <div id="gradePreview" class="mt-2"></div>
+                                </div>
+
+                                <!-- Keterangan -->
+                                <div class="col-md-6">
+                                    <label for="keterangan" class="form-label fw-semibold">
+                                        <i class="fas fa-comment text-primary me-1"></i> Keterangan
+                                    </label>
+                                    <textarea 
+                                        class="form-control" 
+                                        id="keterangan" 
+                                        name="keterangan" 
+                                        rows="3"
+                                        placeholder="Keterangan tambahan (opsional)"
+                                    ></textarea>
+                                </div>
+
+                                <!-- Grade Info Card -->
+                                <div class="col-12">
+                                    <div class="alert alert-info border-0 shadow-sm">
+                                        <h6 class="fw-bold mb-2"><i class="fas fa-info-circle me-2"></i>Sistem Grading:</h6>
+                                        <div class="row text-center">
+                                            <div class="col-3">
+                                                <span class="badge bg-success px-3 py-2">A</span>
+                                                <small class="d-block mt-1">85-100</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-primary px-3 py-2">B</span>
+                                                <small class="d-block mt-1">75-84</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-warning text-dark px-3 py-2">C</span>
+                                                <small class="d-block mt-1">65-74</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-danger px-3 py-2">D</span>
+                                                <small class="d-block mt-1">0-64</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                                <a href="/" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                                </a>
+                                <div class="d-flex gap-2">
+                                    <button type="reset" class="btn btn-outline-warning btn-lg">
+                                        <i class="fas fa-undo me-2"></i>Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>Simpan Nilai
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="fas fa-graduation-cap me-2"></i>Sistem Nilai Siswa v1.0
+            </p>
+            <small class="text-muted">&copy; 2026 Built with <i class="fas fa-heart text-danger"></i> using Node.js, Express & Bootstrap</small>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Grade preview functionality
+        document.getElementById('nilai').addEventListener('input', function() {
+            const nilai = parseInt(this.value);
+            const gradePreview = document.getElementById('gradePreview');
+            
+            if (nilai >= 0 && nilai <= 100) {
+                let grade, badgeClass, description;
+                
+                if (nilai >= 85) {
+                    grade = 'A';
+                    badgeClass = 'bg-success';
+                    description = 'Sangat Baik';
+                } else if (nilai >= 75) {
+                    grade = 'B';
+                    badgeClass = 'bg-primary';
+                    description = 'Baik';
+                } else if (nilai >= 65) {
+                    grade = 'C';
+                    badgeClass = 'bg-warning text-dark';
+                    description = 'Cukup';
+                } else {
+                    grade = 'D';
+                    badgeClass = 'bg-danger';
+                    description = 'Perlu Peningkatan';
+                }
+                
+                gradePreview.innerHTML = `
+                    <span class="badge ${badgeClass} me-2">Grade: ${grade}</span>
+                    <small class="text-muted">${description}</small>
+                `;
+            } else {
+                gradePreview.innerHTML = '';
+            }
+        });
+
+        // Form validation
+        document.getElementById('formNilai').addEventListener('submit', function(e) {
+            const nilai = parseInt(document.getElementById('nilai').value);
+            
+            if (nilai < 0 || nilai > 100) {
+                e.preventDefault();
+                alert('Nilai harus antara 0-100!');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
